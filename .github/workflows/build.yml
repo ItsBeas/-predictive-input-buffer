@@ -26,10 +26,6 @@ jobs:
         - name: macOS
           os: macos-latest
           artifact: geode-build-mac
-        - name: iOS
-          os: macos-latest
-          target: iOS
-          artifact: geode-build-ios
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
     steps:

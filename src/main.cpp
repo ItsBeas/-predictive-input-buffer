@@ -4945,8 +4945,6 @@ namespace online {
         return "Windows";
 #elif defined(GEODE_IS_ANDROID)
         return "Android";
-#elif defined(GEODE_IS_IOS)
-        return "iOS";
 #elif defined(GEODE_IS_MACOS)
         return "macOS";
 #else
@@ -11111,8 +11109,6 @@ private:
         return "Android - 64-bit";
 #elif defined(GEODE_IS_ANDROID32)
         return "Android - 32-bit";
-#elif defined(GEODE_IS_IOS)
-        return "iOS";
 #elif defined(GEODE_IS_MACOS)
         return "macOS";
 #else
@@ -12512,9 +12508,7 @@ class $modify(BufEndLevelLayer, EndLevelLayer) {
 
 // v2.94: the pause menu has a button for the menu again (v2.92 had dropped it, so on phones,
 // with no menu key, there was no way to open it inside a level)
-// v2.99.4: the pause menu button is added by one function, from two places. On iOS the game
-// builds the pause menu with its setup inlined, so the customSetup hook alone never ran there;
-// PlayLayer::pauseGame (below) adds it after the pause menu is shown. Never added twice.
+// The pause menu button is added from customSetup and pauseGame, so it is never added twice.
 static void addPauseButton(CCNode* pause) {
     if (!pause || pause->getChildByID("click-before-frames-menu"_spr)) {
         return;
@@ -12996,7 +12990,7 @@ class $modify(BufPlayLayer, PlayLayer) {
         }
     }
 
-    // v2.99.4: see addPauseButton (iOS never ran the PauseLayer::customSetup hook)
+    // Add the pause button after the pause menu is shown.
     void pauseGame(bool unfocused) {
         PlayLayer::pauseGame(unfocused);
         if (auto* scene = CCDirector::get()->getRunningScene()) {
@@ -13134,9 +13128,9 @@ class $modify(BufRingObject, RingObject) {
     }
 
     // v2.78.3: the activation call itself too (orbs and dash orbs still animated early)
-    // v2.99.3: not on iOS/macOS. There it is a 12-byte stub that jumps into powerOnObject
+    // v2.99.3: not on macOS. There it is a 12-byte stub that jumps into powerOnObject
     // (hooked above anyway), too short for an arm64 hook, which overwrote powerOnObject's start.
-#if !defined(GEODE_IS_IOS) && !defined(GEODE_IS_MACOS)
+#if !defined(GEODE_IS_MACOS)
     void triggerActivated(float xPosition) {
         if (buf.simulating) {
             return;
@@ -13275,10 +13269,7 @@ class $modify(BufPlayerObject, PlayerObject) {
         if (!ghostEffect()) PlayerObject::playBumpEffect(objectType, object);
     }
 
-    // v2.99.5: these 8 only hide ghost visuals (spawn flash, trails, spider run, rotations).
-    // Together they crash the iOS launcher without JIT on the loading screen (Geode's
-    // pre-patched helper), so iOS leaves them out; the buffer doesn't depend on them.
-#ifndef GEODE_IS_IOS
+    // Hide ghost-only visual effects (spawn flash, trails, spider run, rotations).
     void playSpawnEffect() {
         if (!ghostEffect()) PlayerObject::playSpawnEffect();
     }
@@ -13310,8 +13301,6 @@ class $modify(BufPlayerObject, PlayerObject) {
     void runNormalRotation(bool notNormalMode, float speed) {
         if (!ghostEffect()) PlayerObject::runNormalRotation(notNormalMode, speed);
     }
-#endif
-
     void toggleGhostEffect(GhostType type) {
         if (!ghostEffect()) PlayerObject::toggleGhostEffect(type);
     }
@@ -13696,7 +13685,7 @@ $on_mod(Loaded) {
     online::start();
     account::refresh();  // test 92: is this game linked (autoplay and updates need it)
     CBF_STEP("loaded: keybinds done");
-    // v2.99.3: shows in the log whether the game reaches its first frame (iOS start crash hunt)
+    // Shows in the log whether the game reaches its first frame.
     queueInMainThread([] { CBF_STEP("first frame"); });
 }
 
