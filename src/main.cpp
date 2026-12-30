@@ -1,4 +1,4 @@
-// Click Before Frames v2.9 (cube-style wave, wave auto-release, orb alignment, full ghost state, drift check, in-game console on F9)
+// Autobuild v2.9 (cube-style wave, wave auto-release, orb alignment, full ghost state, drift check, in-game console on F9)
 //
 // When you click (or release, in wave / robot), a hidden "ghost" player is simulated
 // ahead with your input. If the ghost dies, the input is retried with 1..N ticks of
@@ -127,6 +127,7 @@ namespace {
         { true, 2, 2, false },
         { true, 4, 4, false },
         { true, 8, 8, false },
+        { true, 12, 12, false },  // 3 frames, in wave too
         { true, 16, 8, false },
         { true, 24, 12, false },
         { true, 32, 16, false },
@@ -134,6 +135,7 @@ namespace {
         { false, 0, 0, false },
     };
     constexpr int STAGE_COUNT = sizeof(STAGES) / sizeof(STAGES[0]);
+    constexpr int STAGE_3F = 3;
 
     struct QueuedInput {
         int ticksLeft;
@@ -298,7 +300,7 @@ namespace {
         bool robotAutoRelease = false;  // v2.12: robot auto-release (practice mode only)
         bool autoNormalRuns = false; // v2.14: let auto-release work outside practice too
         CCLabelBMFont* autoTag = nullptr;  // v2.14: on-screen "AUTO-RELEASE ON" tag
-        CCLabelBMFont* watermark = nullptr;  // v2.46: always-on "Click Before Frames" label while the buffer is on
+        CCLabelBMFont* watermark = nullptr;  // v2.46: always-on "Autobuild" label while the buffer is on
         bool usedThisAttempt = false;      // v2.46: the buffer was on at some point of this attempt
         bool learn = true;           // v2.13: per-level memory learned from your runs
         bool fullState = true;       // v2.11.1: copy the full v2.8 player state into the ghost
@@ -424,7 +426,7 @@ namespace {
         if (starts("drift")) return { 255, 240, 150 };
         if (starts("ghost killed") || starts("  hitbox")) return { 255, 120, 120 };
         if (starts("perf")) return { 150, 200, 255 };
-        if (starts("Stage") || starts("v2") || starts("path") || starts("Click") || starts("CBF")) return { 255, 215, 90 };
+        if (starts("Stage") || starts("v2") || starts("path") || starts("Click") || starts("Autobuild") || starts("CBF")) return { 255, 215, 90 };
         if (starts("pass")) return { 140, 150, 170 };
         if (starts("memory")) return { 255, 150, 220 };
         if (starts("console")) return { 150, 255, 200 };
@@ -870,7 +872,7 @@ namespace {
         // checkpoint buttons); always shown in normal mode while the buffer is on
         auto* layer = GameManager::get()->m_playLayer;
         buf.watermark->setVisible(buf.enabled && !(layer && layer->m_isPracticeMode));
-        buf.watermark->setString(fmt::format("CBF  |  {}", stageText()).c_str());
+        buf.watermark->setString(fmt::format("Autobuild  |  {}", stageText()).c_str());
     }
 
     void refreshAutoTag() {
@@ -892,7 +894,7 @@ namespace {
         auto* mod = Mod::get();
         auto* layer = GameManager::get()->m_playLayer;
         std::string text;
-        text += fmt::format("Click Before Frames {} console export\n", mod->getVersion().toVString());
+        text += fmt::format("Autobuild {} console export\n", mod->getVersion().toVString());
         if (layer && layer->m_level) {
             text += fmt::format("Level: {} (id {}){}\n", std::string(layer->m_level->m_levelName), layer->m_level->m_levelID.value(),
                 layer->m_isPracticeMode ? ", practice" : "");
@@ -4495,7 +4497,7 @@ namespace {
             horizon = fullWaveHorizon(mini);
         }
         int maxDelay = st(anyWave ? buf.ticksWave : (anyShip ? std::clamp(buf.shipMaxDelay, 0, 16) : buf.ticksAll));
-        if (buf.lowLatency) {
+        if (buf.lowLatency && buf.stage != STAGE_3F) {  // picking 3f asks for the full 3 frames
             maxDelay = std::min(maxDelay, st(4));  // at most 1 frame (60 fps) of delay
         }
         if (buf.perMode) {
@@ -4996,7 +4998,7 @@ namespace online {
     }
 }
 
-    // ===== test 91: your account (a game linked to your Discord on the CBF site) =====
+    // ===== test 91: your account (a game linked to your Discord on the Autobuild site) =====
     namespace account {
         struct Stats {
             bool loaded = false;
@@ -5011,7 +5013,7 @@ namespace online {
         std::string code;        // the code the browser shows while linking
         std::string status;
 
-        // test 92: autoplay and updates need this game linked to Discord on the CBF site (checked with
+        // test 92: autoplay and updates need this game linked to Discord on the Autobuild site (checked with
         // the site at start; the last answer is kept for when it can't be reached)
         bool isLinked() {
             if (stats.loaded) {
@@ -5052,7 +5054,7 @@ namespace online {
                         Mod::get()->setSavedValue("account-name", st.linked ? st.name : std::string());
                     }
                     else {
-                        status = "Couldn't reach the CBF site.";
+                        status = "Couldn't reach the Autobuild site.";
                     }
                     dirty = true;
                 });
@@ -5066,7 +5068,7 @@ namespace online {
                 return;
             }
             linking = true;
-            status = "Opening the CBF site...";
+            status = "Opening the Autobuild site...";
             dirty = true;
             std::string body = fmt::format(R"({{"id":"{}"}})", online::id());
             std::thread([body] {
@@ -5082,7 +5084,7 @@ namespace online {
                 if (c.empty()) {
                     queueInMainThread([] {
                         linking = false;
-                        status = "Couldn't reach the CBF site.";
+                        status = "Couldn't reach the Autobuild site.";
                         dirty = true;
                     });
                     return;
@@ -5111,7 +5113,7 @@ namespace online {
                             linking = false;
                             code.clear();
                             status = "Linked to " + name + ".";
-                            say("account: this game is linked to {} on the CBF site", name);
+                            say("account: this game is linked to {} on the Autobuild site", name);
                             refresh();
                         });
                         return;
@@ -6020,7 +6022,7 @@ namespace online {
     // the next attempt. Off with the "Online Macros" setting.
     std::set<int> onlineMacroTried;
 
-    // alpha.30: Click Before Frames' Astral converter (web/astral-converter)
+    // alpha.30: Autobuild's Astral converter (web/astral-converter)
     constexpr char const* ASTRAL_CONVERTER = "https://cbf-astral.j6m7hh99sg.workers.dev";
 
     struct OnlineMacro {
@@ -6586,7 +6588,7 @@ namespace online {
                     if (v["found"].asBool().unwrapOr(false) && v["inputs"].isArray()) {
                         Macro m;
                         m.file = "global brain run";
-                        m.bot = "Click Before Frames";
+                        m.bot = "Autobuild";
                         m.fps = tps;
                         m.levelId = levelId;
                         confirms = static_cast<int>(v["confirms"].asInt().unwrapOr(1));
@@ -6884,7 +6886,7 @@ namespace online {
             return false;
         }
         if (!account::isLinked()) {
-            *why = "Autoplay needs this game linked to your Discord on the Click Before Frames site: open the menu, go to Account and press Link with Discord.";
+            *why = "Autoplay needs this game linked to your Discord on the Autobuild site: open the menu, go to Account and press Link with Discord.";
             return false;
         }
         // test 85: 2-player levels are allowed: a macro plays both players (test 84); without one,
@@ -10684,7 +10686,7 @@ class BufferMenu : public geode::Popup {
         { "more-time-death-spots", "More time at deaths", "Holds a bit longer where you die" },
     };
     static constexpr Option HELPERS[] = {
-        { "low-latency", "Low latency", "At most 1 frame of delay" },
+        { "low-latency", "Low latency", "At most 1 frame (3f stage excepted)" },
         { "cbf-sync", "CBF sync", "Lines up with Click Between Frames" },
         { "ship-buffer", "Ship buffering", "Buffers ship clicks too" },
         { "robot-smart", "Smart robot", "Robot hold length" },
@@ -10710,8 +10712,8 @@ class BufferMenu : public geode::Popup {
     static constexpr int TAB_TUNING = 5;
     static constexpr int TAB_SETTINGS = 6;
     // stage buttons: Off, then the stages from small to big, then Custom (per-mode frames)
-    static constexpr int STAGE_BTN[] = { 7, 0, 1, 2, 3, 4, 5 };
-    static constexpr char const* STAGE_LABEL[] = { "Off", "0.5f", "1f", "2f", "4f", "6f", "8f" };
+    static constexpr int STAGE_BTN[] = { 8, 0, 1, 2, 3, 4, 5, 6 };
+    static constexpr char const* STAGE_LABEL[] = { "Off", "0.5f", "1f", "2f", "3f", "4f", "6f", "8f" };
 
     struct Theme {
         ccColor3B main, soft, accent, bg;
@@ -11245,16 +11247,18 @@ private:
         m_onlineDot->setVisible(false);
         refreshOnline();
 
-        // the logo (v3.2): an eye that follows your cursor and blinks, CBF next to it, the version under
+        // the logo (v3.2): an eye that follows your cursor and blinks, the name next to it, the version under
         m_eyeW = 30.f;
         m_eye = makeEye(m_eyeW, &m_eyeIris);
         m_eye->setPosition({ 13.f + m_eyeW / 2.f, H - 27.f });
         m_frame->addChild(m_eye, 2);
         for (int i = 3; i >= 1; --i) {
-            auto* g = label(m_frame, "CBF", 0.95f + i * 0.04f, m_t.main, { 48.f - i * 1.2f, H - 25.f }, { 0.f, 0.5f }, true);
+            auto* g = label(m_frame, "Autobuild", 0.95f + i * 0.04f, m_t.main, { 48.f - i * 1.2f, H - 25.f }, { 0.f, 0.5f }, true);
+            g->limitLabelWidth(SIDE - 56.f + i * 2.4f, 0.95f + i * 0.04f, 0.2f);
             g->setOpacity(static_cast<GLubyte>(35 / i));
         }
-        label(m_frame, "CBF", 0.95f, m_light ? m_t.main : m_t.soft, { 48.f, H - 25.f }, { 0.f, 0.5f }, true);
+        label(m_frame, "Autobuild", 0.95f, m_light ? m_t.main : m_t.soft, { 48.f, H - 25.f }, { 0.f, 0.5f }, true)
+            ->limitLabelWidth(SIDE - 56.f, 0.95f, 0.2f);
         label(m_frame, Mod::get()->getVersion().toVString(), 0.3f, m_muted, { 48.f, H - 43.f }, { 0.f, 0.5f }, true)
             ->limitLabelWidth(SIDE - 56.f, 0.3f, 0.15f);
         auto* sep = CCLayerColor::create({ m_t.main.r, m_t.main.g, m_t.main.b, 110 }, SIDE - 28.f, 1.f);
@@ -11638,7 +11642,7 @@ private:
         button(m_pageMenu, "Show On Screen", menu_selector(BufferMenu::onConsole), { rx + 14.f + bw * 1.5f, FOOT + 20.f }, bw);
     }
 
-    // test 91: your account: link this game to your Discord on the CBF site, and your autoplay's stats
+    // test 91: your account: link this game to your Discord on the Autobuild site, and your autoplay's stats
     void pageAccount() {
         pageTitle("Account");
         float x = contentX(), w = contentW(), top = contentTop();
@@ -11647,7 +11651,7 @@ private:
         if (!st.loaded && account::status.empty()) {
             account::refresh();
         }
-        card({ x, FOOT + 6.f, colW, top - FOOT - 6.f }, "Your account", "CBF site");
+        card({ x, FOOT + 6.f, colW, top - FOOT - 6.f }, "Your account", "Autobuild site");
         std::string savedName = Mod::get()->getSavedValue<std::string>("account-name", "");
         bool linked = st.loaded ? st.linked : !savedName.empty();
         std::string name = st.loaded ? st.name : savedName;
@@ -11771,7 +11775,7 @@ private:
             optionRow(PREDICTION[i], rx + 5.f, ry, colW - 10.f, prH);
             ry -= prH;
         }
-        // test 90: updates (from the CBF site) next to All Geode Settings
+        // test 90: updates (from the Autobuild site) next to All Geode Settings
         float hb = (colW - 22.f) / 2.f;
         button(m_pageMenu, "All Geode Settings", menu_selector(BufferMenu::onAllSettings), { rx + 8.f + hb / 2.f, FOOT + 18.f }, hb);
         button(m_pageMenu, updateButtonText(), menu_selector(BufferMenu::onUpdates), { rx + 14.f + hb * 1.5f, FOOT + 18.f }, hb, updateAvailable());
@@ -12495,7 +12499,7 @@ public:
     }
 };
 
-// v2.75.1: the level complete screen no longer shows "Click Before Frames was on" or the
+// v2.75.1: the level complete screen no longer shows "Autobuild was on" or the
 // saves count in the top right corner; the attempt is still finished here.
 class $modify(BufEndLevelLayer, EndLevelLayer) {
     void customSetup() {
@@ -12565,6 +12569,14 @@ $on_mod(Loaded) {
         Mod::get()->setSettingValue<bool>("low-latency", true);
         Mod::get()->setSavedValue("low-latency-v258", true);
     }
+    // the 3f stage was added at index 3: move an older saved pick past it, once
+    if (!Mod::get()->getSavedValue<bool>("stage-3f-added", false)) {
+        int old = Mod::get()->getSavedValue<int>("stage", buf.stage);
+        if (old >= STAGE_3F) {
+            Mod::get()->setSavedValue("stage", old + 1);
+        }
+        Mod::get()->setSavedValue("stage-3f-added", true);
+    }
     buf.stage = std::clamp(Mod::get()->getSavedValue<int>("stage", buf.stage), 0, STAGE_COUNT - 1);
     // v2.62: per-level settings off (switched off once): every level uses the same switches
     if (!Mod::get()->getSavedValue<bool>("per-level-v262", false)) {
@@ -12580,7 +12592,7 @@ $on_mod(Loaded) {
         AllocConsole();
         FILE* out = nullptr;
         freopen_s(&out, "CONOUT$", "w", stdout);
-        SetConsoleTitleA("Click Before Frames - Live Console");
+        SetConsoleTitleA("Autobuild - Live Console");
     }
 #endif
     if (Loader::get()->isModLoaded("syzzi.click_between_frames")) {
@@ -12590,7 +12602,7 @@ $on_mod(Loaded) {
     if (Loader::get()->isModLoaded("square3ang.cbfextrapolate")) {
         say("CBF Extrapolate detected: visual only, predictions unaffected");
     }
-    say("Click Before Frames v3.0 loaded. Stage key cycles: 0.5f -> 1f -> 2f -> 4f -> 6f -> 8f -> custom -> off");
+    say("Autobuild v3.0 loaded. Stage key cycles: 0.5f -> 1f -> 2f -> 3f -> 4f -> 6f -> 8f -> custom -> off");
 }
 
 class $modify(BufPlayLayer, PlayLayer) {
@@ -12780,7 +12792,7 @@ class $modify(BufPlayLayer, PlayLayer) {
             buf.panel->addChild(frame);
         }
 
-        auto* title = CCLabelBMFont::create("Click Before Frames", "goldFont.fnt");
+        auto* title = CCLabelBMFont::create("Autobuild", "goldFont.fnt");
         title->setScale(0.55f);
         title->setAnchorPoint({ 0.f, 0.5f });
         title->setPosition({ 10.f, H - 14.f });
@@ -13421,7 +13433,7 @@ namespace {
     constexpr char const* RELEASE_API = "https://api.github.com/repos/raresdalas1009/-predictive-input-buffer/releases/latest";
     bool updating = false;
     std::string latestAssetUrl;  // v2.98: the .geode of the release the popup is about
-    std::string latestNotes;     // test 90: what's new, from the CBF site
+    std::string latestNotes;     // test 90: what's new, from the Autobuild site
     bool updateAnywhere = false; // test 90: a check from the window shows its popup wherever you are
 
     // v2.98: the newest GitHub release and its .geode download (empty url if it has none)
@@ -13511,7 +13523,7 @@ namespace {
             auto data = std::move(file).data();
             auto version = packageVersion(data);
             if (version.isErr()) {
-                return fail("The downloaded file isn't a valid Click Before Frames build.");
+                return fail("The downloaded file isn't a valid Autobuild build.");
             }
             auto newVersion = version.unwrap();
             if (!(newVersion > Mod::get()->getVersion())) {
@@ -13533,7 +13545,7 @@ namespace {
         }
         updateShown = true;
         say("update: {} is out (you have {})", latestVersion, Mod::get()->getVersion().toVString());
-        createQuickPopup("Click Before Frames", fmt::format("<cp>{}</c> is out! You have {}.{}", latestVersion,
+        createQuickPopup("Autobuild", fmt::format("<cp>{}</c> is out! You have {}.{}", latestVersion,
             Mod::get()->getVersion().toVString(), latestNotes.empty() ? std::string() : "\n\n" + latestNotes), "Later", INSTALL_UPDATES ? "Update now" : "Open page", [](FLAlertLayer*, bool yes) {
                 if (!yes) {
                     return;
@@ -13595,7 +13607,7 @@ namespace {
         // (it used to read the code's version, which could be ahead of the newest release: the
         // popup said "v2.97 is out" and the install then found only v2.95)
         std::thread([] {
-            // test 90: the version uploaded on the CBF site's admin page comes first (GitHub otherwise)
+            // test 90: the version uploaded on the Autobuild site's admin page comes first (GitHub otherwise)
             if (!std::string_view(online::URL).empty()) {
                 auto site = web::WebRequest().timeout(std::chrono::seconds(10)).userAgent("ClickBeforeFrames")
                     .getSync(std::string(online::URL) + "/api/latest");
@@ -13611,7 +13623,7 @@ namespace {
                                 latestVersion = name;
                                 latestAssetUrl = url;
                                 latestNotes = notes;
-                                say("update: {} is on the CBF site{}", name, notes.empty() ? "" : ": " + notes);
+                                say("update: {} is on the Autobuild site{}", name, notes.empty() ? "" : ": " + notes);
                                 auto* scene = CCScene::get();
                                 if (updateAnywhere || (scene && scene->getChildByID("MenuLayer"))) {
                                     showUpdatePopup();

@@ -1,4 +1,4 @@
-# Click Before Frames (Geode)
+# Autobuild (Geode)
 
 ## Keys
 6 cycle stage | 7 menu | F8 copy the console log | F9 open/close the in-game console | F10 path view | F11 forget this level's memory
@@ -9,7 +9,7 @@ Practice use only; do not use for verified or leaderboard runs.
 - **Autoplay** (for showcases, test mode: nothing is saved as progress and AUTOPLAY stays on screen): plans a route up to 10 s ahead while it plays, a pathfinder for wave and ship, and it learns from its deaths.
 - **Macros**: autoplay plays GD Replay (GDR) macros: your own in the Macros Folder, or one it downloads from [Hyperbolus](https://hyperbolus.net) (used with its owner's permission, every macro credited). It lines the macro up by itself, keeps you on its path with the bot's position records, plans the parts a macro dies in, and plays 2-player levels with each player's clicks.
 - **Global brain**: a run autoplay finishes is shared, and every game's autoplay can play the runs others finished.
-- **New window**: animations, an autoplay panel, an Account tab, and updates from the Click Before Frames site.
+- **New window**: animations, an autoplay panel, an Account tab, and updates from the Autobuild site.
 - **Online** (each can be turned off in the settings): an anonymous id with your device type and version every 90 s (the online counter), autoplay's finished runs (the level and the button presses), and linking the game to your Discord on the site. Autoplay and updates need the game linked to Discord.
 
 ## v2.4 options (mod settings)
@@ -83,7 +83,7 @@ Practice use only; do not use for verified or leaderboard runs.
 - v2.86: fixed a crash when leaving a level and opening one again (v2.84/v2.85 could send a button to a level that was still loading); leaving a level now also forgets the button state.
 - v2.87: Android crash when leaving a level fixed: the hidden ghost players were deleted while the level was still being torn down; on Android they're now only let go of.
 - v2.88: dash orbs no longer flash before you reach them: effects a prediction ghost added to the real level (the dash start effect) are removed after each prediction.
-- v2.90: v2.89 reverted (the full "Click Before Frames" watermark is back, no progress bar end cap).
+- v2.90: v2.89 reverted (the full "Autobuild" watermark is back, no progress bar end cap).
 - v2.92 (merged from the other build): new menu: a draggable window with tabs (Buffer, Prediction, Modes, Custom, Tools) in a space theme (black sky full of twinkling stars, sparkles, shooting stars), Orbitron / Exo 2 fonts, and a heart button on the main menu to open it outside levels too. Custom tab: per-mode frames, a slider for each game mode (your own icons) to pick how many frames cube, ship, ball, UFO, wave, robot, spider and swing can be held back. Prediction: move / rotate / toggle / spawn triggers ahead of you are predicted (with easing, group-parent pivots and spawn delays) and a self-check turns it off on levels where it keeps being wrong; predictions go through teleport, dual and solo portals; plan two clicks ahead (a crash your next click would handle isn't blamed on this one); smarter robot (tries other hold lengths); no-hitch searches (a search out of time goes on next tick instead of giving up). Pads no longer animate before you reach them.
 - v2.93: auto update: the update popup's "Update now" downloads the .geode from the latest GitHub release, checks it's this mod and newer, and installs it (restart to use it).
 - v2.94: the pause menu has a button (purple heart, bottom right) for the menu again, so phones can open it inside a level.
@@ -96,7 +96,7 @@ Practice use only; do not use for verified or leaderboard runs.
 - v2.99.3: iOS/macOS: one orb hook was too short to patch safely on Apple chips and corrupted the next game function, so it is skipped there (orbs still wait for the real press); one more startup checkpoint in the log.
 - v2.99.4: iOS: the purple heart button in the pause menu was missing (the game builds the pause menu differently on iOS), it is now also added when the game pauses.
 - v2.99.5: iOS without JIT works: 8 ghost-visual hooks that crashed the no-JIT launcher on the loading screen are left out on iOS (no effect on buffering; other platforms unchanged).
-- v3.0.0: autoplay (route planner, pathfinder, macros from your folder or Hyperbolus, the global brain, 2-player levels), a new animated window with an Account tab linked to Discord, an online counter, updates from the Click Before Frames site, and lighter FPS.
+- v3.0.0: autoplay (route planner, pathfinder, macros from your folder or Hyperbolus, the global brain, 2-player levels), a new animated window with an Account tab linked to Discord, an online counter, updates from the Autobuild site, and lighter FPS.
 - v3.0.1: the autoplay trail is hidden by default (setting: Show Autoplay Trail), and the AUTOPLAY label can be small and see-through in the bottom corner for showcases (setting: Autoplay Label).
 - v3.1.0: the global brain's run comes first (over any macro you have; then your Macros folder, then Hyperbolus), the log says why there's no run for you (another TPS or another version of the level), and a Forget Macro button in the autoplay panel.
 - v3.2.0: a level the global brain has a run of always plays it (even over a picked macro), brain runs play clean from 0 to 100 with their positions and at their own TPS; xdBot macros play exactly like xdBot; macros from Hyperbolus, MacroDash and Astral, and Choose Macro to pick one yourself; runs a macro finished go to the brain with their positions; a new TV-static menu with eyes (the site's look, VT323 font, starts at half size); a redesigned website with a CBF demonlist.

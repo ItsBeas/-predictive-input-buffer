@@ -1,4 +1,4 @@
-// Click Before Frames: Astral macro converter.
+// Autobuild: Astral macro converter.
 // GET /convert?file=<Astral file name>  ->  the macro as GDR (MessagePack), for the mod's autoplay.
 // The .ast file is downloaded from Astral's API and converted with Astral's own converter
 // (obot_converter, used with the Astral developer's permission). Results are cached for a day.

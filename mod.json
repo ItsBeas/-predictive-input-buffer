@@ -8,7 +8,7 @@
 	},
 	"version": "v3.2.0",
 	"id": "basu.input-buffer",
-	"name": "Click Before Frames",
+	"name": "Autobuild",
 	"developer": "BASU",
 	"description": "Trajectory-based input buffer: delays early clicks/releases by up to 8+ frames, with orb, pad and portal-aware prediction. github.com/raresdalas1009/-predictive-input-buffer",
 	"settings": {
@@ -304,7 +304,7 @@
 		"low-latency": {
 			"type": "bool",
 			"name": "Low latency mode",
-			"description": "For players who feel the buffer as lag or delayed clicks: clicks made while a delay is waiting are not shifted after it (no chain of delayed clicks), delays are at most 1 frame, searches are capped at 3 ms (no frame hitches), and robust saves / wave margin (which can add a tick) are off. On by default, and the same in every level.",
+			"description": "For players who feel the buffer as lag or delayed clicks: clicks made while a delay is waiting are not shifted after it (no chain of delayed clicks), delays are at most 1 frame, searches are capped at 3 ms (no frame hitches), and robust saves / wave margin (which can add a tick) are off. On by default, and the same in every level. The 3f stage still gets its full 3 frames.",
 			"default": true
 		},
 		"ufo-smart": {
@@ -432,13 +432,13 @@
 		"global-brain": {
 			"type": "bool",
 			"name": "Global Brain",
-			"description": "When autoplay finishes a level from its start, the run is shared with the Click Before Frames server (the level, its exact version, your TPS and the button presses; nothing about you), and autoplay plays runs other games finished before looking on Hyperbolus. Off: nothing is sent or used.",
+			"description": "When autoplay finishes a level from its start, the run is shared with the Autobuild server (the level, its exact version, your TPS and the button presses; nothing about you), and autoplay plays runs other games finished before looking on Hyperbolus. Off: nothing is sent or used.",
 			"default": true
 		},
 		"online-players": {
 			"type": "bool",
 			"name": "Show Online Players",
-			"description": "Shows how many Click Before Frames players are online in the window's footer. To count you, every 90 seconds the game sends the Click Before Frames server an anonymous random id, your device type and the mod's version. No name, account, level or gameplay. Turn it off and nothing is sent.",
+			"description": "Shows how many Autobuild players are online in the window's footer. To count you, every 90 seconds the game sends the Autobuild server an anonymous random id, your device type and the mod's version. No name, account, level or gameplay. Turn it off and nothing is sent.",
 			"default": true
 		},
 		"check-updates": {
