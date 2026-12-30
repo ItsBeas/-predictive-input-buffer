@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  actions: read
+  contents: read
 jobs:
   build:
     strategy:
@@ -11,28 +14,47 @@ jobs:
         config:
         - name: Windows
           os: windows-latest
+          artifact: geode-build-win
         - name: Android32
           os: ubuntu-latest
           target: Android32
+          artifact: geode-build-android32
         - name: Android64
           os: ubuntu-latest
           target: Android64
+          artifact: geode-build-android64
         - name: macOS
           os: macos-latest
+          artifact: geode-build-mac
         - name: iOS
           os: macos-latest
           target: iOS
+          artifact: geode-build-ios
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Build the mod
+        id: build
         uses: geode-sdk/build-geode-mod@main
         with:
-          sdk: given  # the Geode version in mod.json
+          sdk: given
           cli: latest
-          combine: true
+          combine: false
           target: ${{ matrix.config.target }}
+      - name: Prepare artifact
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifact-output"
+          while IFS= read -r -d '' file; do
+            cp "$file" "$GITHUB_WORKSPACE/artifact-output/"
+          done < <(find "$GITHUB_WORKSPACE" -path "$GITHUB_WORKSPACE/artifact-output" -prune -o -type f -name '*.geode' -print0)
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.config.artifact }}
+          path: ${{ github.workspace }}/artifact-output/
+          if-no-files-found: error
       - name: Show compile errors
         if: failure()
         shell: bash
