@@ -6,7 +6,7 @@ on:
         description: Build the macOS artifact
         type: boolean
         required: false
-        default: true
+        default: false
   push:
     branches: [main]
 permissions:
@@ -63,7 +63,7 @@ jobs:
           done
   macos:
     name: macOS
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.include_macos }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_macos }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
